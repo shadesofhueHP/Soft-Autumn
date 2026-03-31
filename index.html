@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Soft Autumn</title>
+
+<style>
+*{box-sizing:border-box;}
+
+body{
+font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+margin:0;
+background:#f5f2f1;
+}
+
+.container{
+max-width:900px;
+margin:auto;
+padding:8px 16px 16px;
+}
+
+.header{
+text-align:center;
+margin-bottom:8px;
+}
+
+.logo{
+display:block;
+max-width:220px;
+margin:0 auto 6px;
+}
+
+.header h1{
+font-family:Georgia,serif;
+font-weight:500;
+margin:0;
+}
+
+.grid{
+display:grid;
+grid-template-columns:repeat(3,1fr);
+gap:14px;
+}
+
+.section-title{
+grid-column:1/-1;
+font-size:12px;
+letter-spacing:.15em;
+color:#6d7280;
+margin-top:14px;
+}
+
+.tile{
+aspect-ratio:1;
+border-radius:20px;
+cursor:pointer;
+}
+
+.lightbox{
+position:fixed;
+inset:0;
+display:none;
+z-index:999;
+}
+
+.lightbox.show{
+display:block;
+}
+
+.lightbox-color{
+position:absolute;
+inset:0;
+}
+
+.close-btn{
+position:absolute;
+top:32px;
+right:32px;
+width:36px;
+height:36px;
+border-radius:50%;
+border:none;
+background:rgba(255,255,255,.22);
+color:white;
+font-size:22px;
+display:flex;
+align-items:center;
+justify-content:center;
+backdrop-filter:blur(6px);
+-webkit-backdrop-filter:blur(6px);
+cursor:pointer;
+}
+
+.controls{
+position:absolute;
+top:32px;
+right:84px;
+display:flex;
+gap:8px;
+}
+
+.btn{
+width:36px;
+height:36px;
+border-radius:50%;
+border:none;
+background:rgba(255,255,255,.22);
+color:white;
+font-size:16px;
+display:flex;
+align-items:center;
+justify-content:center;
+backdrop-filter:blur(6px);
+-webkit-backdrop-filter:blur(6px);
+cursor:pointer;
+}
+
+.swipe{
+position:absolute;
+bottom:18px;
+left:50%;
+transform:translateX(-50%);
+color:white;
+letter-spacing:.15em;
+font-size:12px;
+}
+
+@media (max-width:640px){
+.logo{max-width:180px;}
+.grid{gap:12px;}
+.tile{border-radius:18px;}
+
+.close-btn{
+top:28px;
+right:28px;
+}
+
+.controls{
+top:28px;
+right:76px;
+}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="header">
+<img class="logo" src="logo.png" alt="Shades of Hue logo">
+<h1>Soft Autumn</h1>
+<div>Tap color • Swipe to browse</div>
+</div>
+
+<div id="grid" class="grid"></div>
+
+</div>
+
+<div id="lightbox" class="lightbox">
+<div id="lightboxColor" class="lightbox-color"></div>
+
+<button id="close" class="close-btn">×</button>
+
+<div class="controls">
+<button id="prev" class="btn">←</button>
+<button id="next" class="btn">→</button>
+</div>
+
+<div class="swipe">SWIPE</div>
+</div>
+
+<script>
+
+const groups = [
+
+{
+title:"SOFT AUTUMN NEUTRALS",
+colors:[
+"#E8E0CF",
+"#D7CCB6",
+"#C8BAA0",
+"#B4A48D",
+"#998875",
+"#7F6E5E"
+]
+},
+
+{
+title:"MUSHROOM + TAUPE",
+colors:[
+"#C8C3B8",
+"#B4AEA1",
+"#A19A8D",
+"#8D857A",
+"#786F65",
+"#665B52"
+]
+},
+
+{
+title:"CAMEL + SOFT COGNAC",
+colors:[
+"#D8BC8C",
+"#C9AA78",
+"#B89367",
+"#A57F5D",
+"#8E6B52",
+"#775A45"
+]
+},
+
+{
+title:"CREAM + OATMEAL",
+colors:[
+"#F0E7D5",
+"#E6D8B8",
+"#D7C9A7",
+"#CABA96",
+"#B9AF93"
+]
+},
+
+{
+title:"DUSTY PEACH + APRICOT",
+colors:[
+"#E19A76",
+"#D68F72",
+"#CF9D84",
+"#C5856E",
+"#B86A5A"
+]
+},
+
+{
+title:"SALMON + ROSEWOOD",
+colors:[
+"#DE8B8A",
+"#D97D7D",
+"#CC6B6C",
+"#B96767",
+"#9D4B4F"
+]
+},
+
+{
+title:"SOFT BRICK + BERRY",
+colors:[
+"#BC6660",
+"#AF5956",
+"#A34A4C",
+"#954B58",
+"#7B4348"
+]
+},
+
+{
+title:"SAGE + EUCALYPTUS",
+colors:[
+"#B5C0B3",
+"#A3B89A",
+"#8FAF95",
+"#7CA78D",
+"#6B937F",
+"#5A8171"
+]
+},
+
+{
+title:"MOSS + OLIVE",
+colors:[
+"#B8BA7A",
+"#9EA45E",
+"#7E8A35",
+"#6D7A3F",
+"#5B6D3E",
+"#4A5E35"
+]
+},
+
+{
+title:"SOFT FOREST",
+colors:[
+"#7F8A69",
+"#6E7B51",
+"#5F7243",
+"#4F6632",
+"#3E581F",
+"#123600"
+]
+},
+
+{
+title:"MUTED TEAL",
+colors:[
+"#76B8B2",
+"#5FA8A1",
+"#4D9893",
+"#3D8784",
+"#2E7270",
+"#477D80"
+]
+},
+
+{
+title:"PETROL + SLATE",
+colors:[
+"#6FA2C1",
+"#568AB5",
+"#426F9B",
+"#4D5F88",
+"#414C79",
+"#2E4765"
+]
+},
+
+{
+title:"SOFT PERIWINKLE + MAUVE",
+colors:[
+"#9A9CC8",
+"#7A89B8",
+"#6E79A8",
+"#8B708E",
+"#6C4F6D"
+]
+},
+
+{
+title:"DUSTY ACCENTS",
+colors:[
+"#ECD47A",
+"#D7B06A",
+"#C09B61",
+"#E8B7BE",
+"#D89AA8"
+]
+}
+
+];
+
+const grid=document.getElementById("grid");
+const lightbox=document.getElementById("lightbox");
+const lightboxColor=document.getElementById("lightboxColor");
+
+let all=[];
+let index=0;
+let startX=0;
+
+groups.forEach(group=>{
+
+const title=document.createElement("div");
+title.className="section-title";
+title.textContent=group.title;
+grid.appendChild(title);
+
+group.colors.forEach(color=>{
+
+all.push(color);
+
+const tile=document.createElement("div");
+tile.className="tile";
+tile.style.background=color;
+
+tile.onclick=()=>{
+index=all.indexOf(color);
+open();
+};
+
+grid.appendChild(tile);
+
+});
+
+});
+
+function open(){
+lightbox.classList.add("show");
+render();
+}
+
+function render(){
+lightboxColor.style.background=all[index];
+}
+
+function next(){
+index=(index+1)%all.length;
+render();
+}
+
+function prev(){
+index=(index-1+all.length)%all.length;
+render();
+}
+
+document.getElementById("close").onclick=()=>lightbox.classList.remove("show");
+document.getElementById("next").onclick=next;
+document.getElementById("prev").onclick=prev;
+
+lightbox.addEventListener("touchstart",e=>{
+startX=e.touches[0].clientX;
+});
+
+lightbox.addEventListener("touchend",e=>{
+let diff=e.changedTouches[0].clientX-startX;
+if(Math.abs(diff)<40)return;
+diff<0?next():prev();
+});
+
+</script>
+
+</body>
+</html>
